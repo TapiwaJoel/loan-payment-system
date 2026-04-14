@@ -1,0 +1,568 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Loan Payment System API",
+		"description": "Complete API collection for the Loan Payment System - managing loans and payments",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"item": [
+		{
+			"name": "Loan Management",
+			"item": [
+				{
+					"name": "Create Loan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save the loan ID to collection variable for use in other requests",
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('loanId', response.loanId);",
+									"    pm.test('Loan created successfully', function() {",
+									"        pm.response.to.have.status(201);",
+									"    });",
+									"    pm.test('Response has loanId', function() {",
+									"        pm.expect(response).to.have.property('loanId');",
+									"    });",
+									"    pm.test('Loan status is ACTIVE', function() {",
+									"        pm.expect(response.status).to.eql('ACTIVE');",
+									"    });",
+									"    pm.test('Remaining balance equals loan amount', function() {",
+									"        pm.expect(response.remainingBalance).to.eql(response.loanAmount);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"loanAmount\": 10000.00,\n  \"term\": 12\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/loans",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"loans"
+							]
+						},
+						"description": "Creates a new loan with the specified amount and term. The loan will be created with ACTIVE status and the remaining balance equal to the loan amount."
+					},
+					"response": [
+						{
+							"name": "Success - Loan Created",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanAmount\": 10000.00,\n  \"term\": 12\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loans",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"loans"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"loanId\": 1,\n  \"loanAmount\": 10000.00,\n  \"term\": 12,\n  \"remainingBalance\": 10000.00,\n  \"status\": \"ACTIVE\"\n}"
+						},
+						{
+							"name": "Error - Invalid Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanAmount\": -1000,\n  \"term\": 0\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loans",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"loans"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"timestamp\": \"2025-04-14T10:30:00\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed\",\n  \"path\": \"/loans\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Loan by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.test('Loan retrieved successfully', function() {",
+									"        pm.response.to.have.status(200);",
+									"    });",
+									"    const response = pm.response.json();",
+									"    pm.test('Response has all required fields', function() {",
+									"        pm.expect(response).to.have.property('loanId');",
+									"        pm.expect(response).to.have.property('loanAmount');",
+									"        pm.expect(response).to.have.property('term');",
+									"        pm.expect(response).to.have.property('remainingBalance');",
+									"        pm.expect(response).to.have.property('status');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/loans/{{loanId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"loans",
+								"{{loanId}}"
+							]
+						},
+						"description": "Retrieves detailed information about a specific loan by its ID. Returns the loan amount, term, remaining balance, and current status."
+					},
+					"response": [
+						{
+							"name": "Success - Loan Found",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/loans/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"loans",
+										"1"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"loanId\": 1,\n  \"loanAmount\": 10000.00,\n  \"term\": 12,\n  \"remainingBalance\": 5000.00,\n  \"status\": \"ACTIVE\"\n}"
+						},
+						{
+							"name": "Error - Loan Not Found",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/loans/999",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"loans",
+										"999"
+									]
+								}
+							},
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"timestamp\": \"2025-04-14T10:30:00\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Loan not found with id: 999\",\n  \"path\": \"/loans/999\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Endpoints for managing loans - creating new loans and retrieving loan information"
+		},
+		{
+			"name": "Payment Management",
+			"item": [
+				{
+					"name": "Process Payment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    pm.test('Payment processed successfully', function() {",
+									"        pm.response.to.have.status(201);",
+									"    });",
+									"    const response = pm.response.json();",
+									"    pm.test('Response has paymentId', function() {",
+									"        pm.expect(response).to.have.property('paymentId');",
+									"    });",
+									"    pm.test('Payment has paymentDate', function() {",
+									"        pm.expect(response).to.have.property('paymentDate');",
+									"    });",
+									"    pm.test('Remaining balance updated', function() {",
+									"        pm.expect(response).to.have.property('remainingLoanBalance');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"loanId\": {{loanId}},\n  \"paymentAmount\": 5000.00\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments"
+							]
+						},
+						"description": "Records a payment made towards a loan and updates the loan's remaining balance. If the payment amount equals or exceeds the remaining balance, the loan status will be updated to SETTLED."
+					},
+					"response": [
+						{
+							"name": "Success - Partial Payment",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanId\": 1,\n  \"paymentAmount\": 5000.00\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/payments",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"payments"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"paymentId\": 1,\n  \"loanId\": 1,\n  \"paymentAmount\": 5000.00,\n  \"paymentDate\": \"2025-04-14T10:30:00\",\n  \"remainingLoanBalance\": 5000.00,\n  \"loanStatus\": \"ACTIVE\"\n}"
+						},
+						{
+							"name": "Success - Full Payment (Loan Settled)",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanId\": 1,\n  \"paymentAmount\": 10000.00\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/payments",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"payments"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"paymentId\": 2,\n  \"loanId\": 1,\n  \"paymentAmount\": 10000.00,\n  \"paymentDate\": \"2025-04-14T10:35:00\",\n  \"remainingLoanBalance\": 0.00,\n  \"loanStatus\": \"SETTLED\"\n}"
+						},
+						{
+							"name": "Error - Loan Not Found",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanId\": 999,\n  \"paymentAmount\": 5000.00\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/payments",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"payments"
+									]
+								}
+							},
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"timestamp\": \"2025-04-14T10:30:00\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Loan not found with id: 999\",\n  \"path\": \"/payments\"\n}"
+						},
+						{
+							"name": "Error - Overpayment",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanId\": 1,\n  \"paymentAmount\": 15000.00\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/payments",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"payments"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"timestamp\": \"2025-04-14T10:30:00\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Payment amount exceeds remaining balance\",\n  \"path\": \"/payments\"\n}"
+						},
+						{
+							"name": "Error - Invalid Payment Amount",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"loanId\": 1,\n  \"paymentAmount\": -100.00\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/payments",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"payments"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"timestamp\": \"2025-04-14T10:30:00\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed\",\n  \"path\": \"/payments\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Endpoints for processing payments towards loans"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "loanId",
+			"value": "1",
+			"type": "string"
+		}
+	]
+}
